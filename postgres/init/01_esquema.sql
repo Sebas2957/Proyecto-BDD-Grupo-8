@@ -23,8 +23,7 @@ CREATE TABLE "ejemplar" (
   "ejemplar_id" integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY NOT NULL,
   "libro_id" integer NOT NULL,
   "estado" varchar NOT NULL,
-  "cantidad" varchar NOT NULL,
-  "estanteria" varchar
+  "estanteria" varchar (20)
 );
 
 CREATE TABLE "libro" (
@@ -63,3 +62,6 @@ CREATE TABLE "rechazo_carga" (
   "contenido" text,
   "motivo" text NOT NULL
 );
+
+CREATE INDEX "idx_ejemplar_libro" ON "ejemplar" ("libro_id");
+CREATE INDEX "idx_prestamos_activos" ON "prestamos" ("ejemplar_id") WHERE "fecha_fin" IS NULL;

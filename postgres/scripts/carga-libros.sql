@@ -81,8 +81,8 @@ SELECT isbn, titulo, autor, categoria
 FROM stg_libro
 WHERE motivo IS NULL;
 
-INSERT INTO ejemplar (libro_id, estado, cantidad)
-SELECT l.libro_id, 'disponible', s.ejemplares_disponibles
+INSERT INTO ejemplar (libro_id, estado)
+SELECT l.libro_id, 'disponible'
 FROM stg_libro s JOIN libro l ON l.isbn = s.isbn
 WHERE s.motivo IS NULL;
 
