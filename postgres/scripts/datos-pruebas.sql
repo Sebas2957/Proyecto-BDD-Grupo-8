@@ -7,7 +7,7 @@ INSERT INTO libro (isbn, nombre_libro, autor, genero) VALUES
     ('9780000000004', 'Rayuela',                         'Julio Cortázar',         'Novela'),
     ('9780000000005', 'Pedro Páramo',                    'Juan Rulfo',             'Novela'),
     ('9780000000007', 'Ficciones',                       'Jorge Luis Borges',      'Cuento'),
-    ('9780000000008', 'El Aleph',                        'Jorge Luis Borges',      'Cuento') -- Libro que nadie ha prestado
+    ('9780000000008', 'El Aleph',                        'Jorge Luis Borges',      'Cuento')
 ON CONFLICT (isbn) DO NOTHING;
 
 INSERT INTO ejemplar (libro_id, estado, estanteria) 
@@ -16,11 +16,11 @@ FROM libro
 ON CONFLICT DO NOTHING;
 
 INSERT INTO "usuario" (nombre, correo, telefono, direccion, contrasena, rol) VALUES
-    ('Mariana Gómez',      'mariana.gomez@correo.co',      '3151400001', 'Calle 1', 'contraseña', 1),
-    ('Santiago Rodríguez', 'santiago.rodriguez@correo.co', '3151000002', 'Calle 2', 'contraseña', 1),
-    ('Valentina López',     'valentina.lopez@correo.co',    '3152000003', 'Calle 3', 'contraseña', 1),
-    ('Juan David',      'juan.martinez@correo.co',      '3151000088', 'Calle 4', 'contraseña', 1),
-    ('Camila Hernández',  'camila.hernandez@correo.co',   '3157002005', 'Calle 5', 'contraseña', 1)
+    ('Mariana Gómez',      'mariana.gomez@correo.co',      '3151400001', 'Calle 1', '$2b$10$oln5Mx5EapCZh5zPj663gelRihdpu/JZho74RG0ulGnk7kP.cYtEO', 1),
+    ('Santiago Rodríguez', 'santiago.rodriguez@correo.co', '3151000002', 'Calle 2', '$2b$10$oln5Mx5EapCZh5zPj663gelRihdpu/JZho74RG0ulGnk7kP.cYtEO', 1),
+    ('Valentina López',    'valentina.lopez@correo.co',    '3152000003', 'Calle 3', '$2b$10$oln5Mx5EapCZh5zPj663gelRihdpu/JZho74RG0ulGnk7kP.cYtEO', 1),
+    ('Juan David',         'juan.martinez@correo.co',      '3151000088', 'Calle 4', '$2b$10$oln5Mx5EapCZh5zPj663gelRihdpu/JZho74RG0ulGnk7kP.cYtEO', 1),
+    ('Camila Hernández',   'camila.hernandez@correo.co',   '3157002005', 'Calle 5', '$2b$10$oln5Mx5EapCZh5zPj663gelRihdpu/JZho74RG0ulGnk7kP.cYtEO', 1)
 ON CONFLICT (correo) DO NOTHING;
 
 INSERT INTO "prestamos" (prestamo_id, usuario_id, ejemplar_id, fecha_inicio, fecha_fin, estado) 
