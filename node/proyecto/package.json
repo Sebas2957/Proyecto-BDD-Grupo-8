@@ -1,14 +1,24 @@
 {
-  "name": "biblioteca-gui",
+  "name": "api-biblioteca",
   "version": "1.0.0",
-  "description": "GUI web para el proyecto de Bases de Datos Grupo 8 (esquema biblioteca)",
-  "main": "server.js",
+  "description": "API REST de ejemplo del curso (S26): biblioteca sobre el esquema segura de S24",
+  "type": "module",
+  "main": "src/app.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node src/app.js",
+    "dev": "nodemon --legacy-watch --watch src src/app.js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "dependencies": {
-    "express": "^4.19.2",
-    "pg": "^8.12.0"
+    "@scalar/express-api-reference": "0.9.20",
+    "bcryptjs": "3.0.2",
+    "express": "5.1.0",
+    "pg": "8.16.3",
+    "swagger-jsdoc": "6.2.8"
+  },
+  "devDependencies": {
+    "nodemon": "3.1.11"
   }
 }
