@@ -1,0 +1,3 @@
+
+# Respaldos de la base (Hito 5)
+*.dump
