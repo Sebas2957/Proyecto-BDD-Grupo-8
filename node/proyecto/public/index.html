@@ -1,15 +1,388 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>API de la biblioteca</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca G8 · Hito 5</title>
+<style>
+  :root { --bg:#12141c; --card:#1b1e29; --txt:#e8eaf2; --mut:#98a0b5; --pri:#818cf8; --pri2:#262a45; --line:#2a2e3d;
+          --ok:#22c55e; --okbg:#14352366; --bad:#ef4444; --badbg:#4a1d1d66; --info:#60a5fa; --infobg:#1e2f5266; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; }
+  .hidden { display:none !important; }
+
+  #login-box { min-height:100vh; display:grid; place-items:center; padding:20px; }
+  .login-card { width:min(400px,100%); background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px; display:flex; flex-direction:column; gap:14px; }
+  .login-card h1 { margin:0; font-size:20px; }
+  .login-card p { margin:0; color:var(--mut); font-size:13px; }
+
+  .app { display:flex; min-height:100vh; }
+  aside { width:230px; background:var(--card); border-right:1px solid var(--line); padding:20px 14px; display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
+  .logo { font-weight:700; font-size:17px; padding:4px 10px 14px; display:flex; align-items:center; gap:8px; }
+  .logo span { background:var(--pri); color:#11131d; width:32px; height:32px; border-radius:9px; display:grid; place-items:center; font-weight:800; }
+  .sesion-tag { background:var(--pri2); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:12px; margin-bottom:8px; }
+  .sesion-tag b { color:var(--pri); text-transform:capitalize; }
+  aside button.nav-btn { display:flex; align-items:center; gap:10px; width:100%; background:none; border:0; padding:10px 12px; border-radius:10px; font-size:14px; color:var(--mut); cursor:pointer; text-align:left; }
+  aside button.nav-btn:hover { background:var(--pri2); color:var(--txt); }
+  aside button.nav-btn.active { background:var(--pri2); color:var(--pri); font-weight:600; }
+  .aside-foot { margin-top:auto; display:flex; flex-direction:column; gap:8px; }
+
+  .wrap { flex:1; min-width:0; }
+  .top { display:flex; align-items:center; gap:14px; padding:14px 24px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  .top h1 { font-size:18px; margin:0; flex:1; }
+  main { padding:24px; max-width:1150px; }
+  .view { display:none; } .view.active { display:block; }
+
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:20px; }
+  .panel h2 { margin:0 0 12px; font-size:16px; }
+  .wrapt { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--mut); font-size:12px; text-transform:uppercase; }
+  tr:last-child td { border-bottom:0; }
+
+  form.f { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; align-items:end; }
+  label { font-size:12px; color:var(--mut); display:flex; flex-direction:column; gap:5px; }
+  input, select { padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--txt); font-size:14px; }
+  .btn { padding:9px 15px; border:0; border-radius:10px; background:var(--pri); color:#11131d; cursor:pointer; font-size:14px; font-weight:700; }
+  .btn.sm { padding:6px 11px; font-size:12px; }
+  .btn.ghost { background:var(--pri2); color:var(--pri); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .b-ok { background:var(--okbg); color:var(--ok); }
+  .b-bad { background:var(--badbg); color:var(--bad); }
+  .b-info { background:var(--infobg); color:var(--info); }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .empty { color:var(--mut); padding:18px; text-align:center; }
+  #toast { position:fixed; bottom:20px; right:20px; padding:11px 16px; border-radius:10px; color:#fff; display:none; z-index:40; font-size:14px; }
+</style>
 </head>
 <body>
-  <h1>API de la biblioteca</h1>
-  <p>La API está corriendo. La documentación interactiva está en <a href="/docs">/docs</a>.</p>
-  <p>Esta carpeta (<code>public/</code>) es donde va la GUI del proyecto: lo que se ponga aquí
-     se sirve desde el mismo servidor que la API, así que el navegador puede llamar a
-     <code>fetch('/libros')</code> sin configurar CORS.</p>
+
+<div id="login-box">
+  <form class="login-card" id="f-login">
+    <h1>Biblioteca G8 · Iniciar sesión</h1>
+    <p>Ingresa con una cuenta del proyecto. El rol se asigna según tu usuario en PostgreSQL.</p>
+    <label>Correo <input type="email" name="correo" required placeholder="usuario@correo-ejemplo.edu.co"></label>
+    <label>Contraseña <input type="password" name="contrasena" required placeholder="••••••••"></label>
+    <button class="btn" type="submit">Entrar</button>
+    <div id="login-err" style="color:var(--bad);font-size:13px;"></div>
+  </form>
+</div>
+
+<div class="app hidden" id="app">
+  <aside>
+    <div class="logo"><span>📚</span> Biblioteca G8</div>
+    <div class="sesion-tag">
+      <div id="s-correo"></div>
+      <div>Perfil: <b id="s-perfil"></b></div>
+    </div>
+    <div id="nav-items"></div>
+    <div class="aside-foot">
+      <a class="btn sm ghost" href="/docs" target="_blank" style="text-align:center;text-decoration:none;">Ver /docs (Scalar)</a>
+      <button class="btn sm ghost" id="btn-logout" type="button">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="wrap">
+    <div class="top"><h1 id="titulo">Inicio</h1></div>
+    <main>
+      <section class="view" id="v-libros">
+        <div class="panel" id="panel-crear-libro">
+          <h2>Agregar libro (bibliotecario)</h2>
+          <form class="f" id="f-libro">
+            <label>ISBN (13 dígitos)<input name="isbn" required maxlength="13"></label>
+            <label>Título<input name="nombre_libro" required></label>
+            <label>Autor<input name="autor"></label>
+            <label>Género<input name="genero"></label>
+            <button class="btn" type="submit">Guardar libro</button>
+          </form>
+        </div>
+        <div class="panel wrapt">
+          <h2>Libros</h2>
+          <table id="t-libros"></table>
+        </div>
+      </section>
+
+      <section class="view" id="v-lectores">
+        <div class="panel">
+          <h2>Registrar lector (bibliotecario)</h2>
+          <form class="f" id="f-lector">
+            <label>Nombre<input name="nombre" required></label>
+            <label>Correo<input name="correo" type="email" required></label>
+            <label>Teléfono<input name="telefono" maxlength="15"></label>
+            <label>Dirección<input name="direccion"></label>
+            <label>Contraseña (mín. 8)<input name="contrasena" type="password" minlength="8" required></label>
+            <button class="btn" type="submit">Crear lector</button>
+          </form>
+        </div>
+        <div class="panel wrapt">
+          <h2>Lectores</h2>
+          <table id="t-lectores"></table>
+        </div>
+      </section>
+
+      <section class="view" id="v-prestamos">
+        <div class="panel">
+          <h2>Registrar préstamo (bibliotecario)</h2>
+          <form class="f" id="f-prestamo">
+            <label>ID Usuario (lector)<input name="usuario_id" type="number" min="1" required></label>
+            <label>ID Ejemplar<input name="ejemplar_id" type="number" min="1" required></label>
+            <button class="btn" type="submit">Prestar</button>
+          </form>
+        </div>
+        <div class="panel wrapt">
+          <h2>Préstamos</h2>
+          <table id="t-prestamos"></table>
+        </div>
+      </section>
+
+      <section class="view" id="v-mis-prestamos">
+        <div class="panel wrapt">
+          <h2>Mis préstamos (lector)</h2>
+          <table id="t-mis-prestamos"></table>
+        </div>
+      </section>
+
+      <section class="view" id="v-cuentas">
+        <div class="panel">
+          <h2>Nueva cuenta de bibliotecario (administrador)</h2>
+          <form class="f" id="f-cuenta">
+            <label>Nombre<input name="nombre" required></label>
+            <label>Correo<input name="correo" type="email" required></label>
+            <label>Contraseña (mín. 8)<input name="contrasena" type="password" minlength="8" required></label>
+            <button class="btn" type="submit">Crear cuenta</button>
+          </form>
+        </div>
+        <div class="panel wrapt">
+          <h2>Cuentas</h2>
+          <table id="t-cuentas"></table>
+        </div>
+      </section>
+
+      <section class="view" id="v-reportes">
+        <div class="panel">
+          <h2>Reportes (auditor)</h2>
+          <div class="chips" id="reps">
+            <button class="btn sm ghost" type="button" data-rep="mas-prestados">Más prestados</button>
+            <button class="btn sm ghost" type="button" data-rep="lector-top">Lector top</button>
+            <button class="btn sm ghost" type="button" data-rep="lectores-mora">Lectores en mora</button>
+            <button class="btn sm ghost" type="button" data-rep="prestamos-mora">Préstamos en mora</button>
+          </div>
+          <div class="wrapt"><table id="t-reporte"></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token = null;
+let perfil = null;
+
+const MENU_POR_PERFIL = {
+  lector: [
+    { id: 'libros', label: '📖 Catálogo' },
+    { id: 'mis-prestamos', label: '📌 Mis préstamos' },
+  ],
+  bibliotecario: [
+    { id: 'libros', label: '📖 Libros' },
+    { id: 'lectores', label: '👥 Lectores' },
+    { id: 'prestamos', label: '🔄 Préstamos' },
+  ],
+  administrador: [
+    { id: 'cuentas', label: '🛡️ Cuentas' },
+  ],
+  auditor: [
+    { id: 'reportes', label: '📊 Reportes' },
+  ],
+};
+
+function toast(msg, ok = true) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.style.background = ok ? '#16a34a' : '#dc2626';
+  t.style.display = 'block';
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+async function api(url, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const r = await fetch(url, { ...opts, headers });
+  if (r.status === 204) return null;
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `Error HTTP ${r.status}`);
+  return data;
+}
+
+function renderTable(el, rows, extraFn) {
+  if (!Array.isArray(rows) || !rows.length) {
+    el.innerHTML = '<tr><td class="empty">Sin registros</td></tr>';
+    return;
+  }
+  const cols = Object.keys(rows[0]);
+  el.innerHTML =
+    '<tr>' + cols.map((c) => `<th>${esc(c.replace(/_/g, ' '))}</th>`).join('') + (extraFn ? '<th>Acción</th>' : '') + '</tr>' +
+    rows.map((row) =>
+      '<tr>' +
+      cols.map((c) => `<td>${esc(row[c])}</td>`).join('') +
+      (extraFn ? `<td>${extraFn(row)}</td>` : '') +
+      '</tr>'
+    ).join('');
+}
+
+async function abrirVista(id) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'v-' + id));
+  document.querySelectorAll('#nav-items button').forEach((b) => b.classList.toggle('active', b.dataset.v === id));
+  const item = (MENU_POR_PERFIL[perfil] || []).find((x) => x.id === id);
+  $('#titulo').textContent = item ? item.label : id;
+
+  try {
+    if (id === 'libros') {
+      $('#panel-crear-libro').classList.toggle('hidden', perfil !== 'bibliotecario');
+      const rows = await api('/libros');
+      renderTable($('#t-libros'), rows);
+    } else if (id === 'lectores') {
+      const rows = await api('/lectores');
+      renderTable($('#t-lectores'), rows);
+    } else if (id === 'prestamos') {
+      const rows = await api('/prestamos');
+      renderTable($('#t-prestamos'), rows, (r) =>
+        r.prestamo_id ? `<button class="btn sm ghost" data-dev="${r.prestamo_id}">Devolver</button>` : ''
+      );
+    } else if (id === 'mis-prestamos') {
+      const rows = await api('/mis-prestamos');
+      renderTable($('#t-mis-prestamos'), rows);
+    } else if (id === 'cuentas') {
+      const rows = await api('/cuentas');
+      renderTable($('#t-cuentas'), rows, (r) => {
+        const nextActivo = r.activo === false;
+        return `<button class="btn sm ghost" data-cuenta="${r.usuario_id}" data-activo="${nextActivo}">${nextActivo ? 'Activar' : 'Desactivar'}</button>`;
+      });
+    }
+  } catch (e) {
+    toast(e.message, false);
+  }
+}
+
+function mostrarApp(sesion, correo) {
+  token = sesion.token;
+  perfil = sesion.perfil;
+  $('#s-correo').textContent = correo;
+  $('#s-perfil').textContent = perfil;
+
+  const items = MENU_POR_PERFIL[perfil] || [];
+  $('#nav-items').innerHTML = items.map((i) => `<button class="nav-btn" data-v="${i.id}">${i.label}</button>`).join('');
+  $('#nav-items').onclick = (e) => {
+    const v = e.target.closest('button')?.dataset.v;
+    if (v) abrirVista(v);
+  };
+
+  $('#login-box').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  if (items[0]) abrirVista(items[0].id);
+}
+
+$('#f-login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#login-err').textContent = '';
+  const body = Object.fromEntries(new FormData(e.target));
+  try {
+    const data = await api('/login', { method: 'POST', body: JSON.stringify(body) });
+    mostrarApp(data, body.correo);
+  } catch (err) {
+    $('#login-err').textContent = err.message;
+  }
+});
+
+$('#btn-logout').addEventListener('click', async () => {
+  try { await api('/logout', { method: 'POST' }); } catch (_) {}
+  token = null;
+  perfil = null;
+  $('#app').classList.add('hidden');
+  $('#login-box').classList.remove('hidden');
+  $('#f-login').reset();
+});
+
+$('#f-libro').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api('/libros', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    e.target.reset();
+    toast('Libro creado');
+    abrirVista('libros');
+  } catch (err) { toast(err.message, false); }
+});
+
+$('#f-lector').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api('/lectores', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    e.target.reset();
+    toast('Lector creado');
+    abrirVista('lectores');
+  } catch (err) { toast(err.message, false); }
+});
+
+$('#f-prestamo').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const raw = Object.fromEntries(new FormData(e.target));
+  const payload = { usuario_id: Number(raw.usuario_id), ejemplar_id: Number(raw.ejemplar_id) };
+  try {
+    await api('/prestamos', { method: 'POST', body: JSON.stringify(payload) });
+    e.target.reset();
+    toast('Préstamo registrado');
+    abrirVista('prestamos');
+  } catch (err) { toast(err.message, false); }
+});
+
+$('#t-prestamos').addEventListener('click', async (e) => {
+  const id = e.target.dataset.dev;
+  if (!id) return;
+  try {
+    await api(`/prestamos/${id}/devolucion`, { method: 'POST' });
+    toast('Devolución registrada');
+    abrirVista('prestamos');
+  } catch (err) { toast(err.message, false); }
+});
+
+$('#f-cuenta').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api('/cuentas', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    e.target.reset();
+    toast('Cuenta creada');
+    abrirVista('cuentas');
+  } catch (err) { toast(err.message, false); }
+});
+
+$('#t-cuentas').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-cuenta]');
+  if (!btn) return;
+  try {
+    await api(`/cuentas/${btn.dataset.cuenta}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ activo: btn.dataset.activo === 'true' }),
+    });
+    toast('Estado actualizado');
+    abrirVista('cuentas');
+  } catch (err) { toast(err.message, false); }
+});
+
+$('#reps').addEventListener('click', async (e) => {
+  const rep = e.target.dataset.rep;
+  if (!rep) return;
+  try {
+    const rows = await api(`/reportes/${rep}`);
+    renderTable($('#t-reporte'), rows);
+  } catch (err) { toast(err.message, false); }
+});
+</script>
 </body>
 </html>
