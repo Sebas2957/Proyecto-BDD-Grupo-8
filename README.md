@@ -64,6 +64,38 @@ SQL puro, sin API)? Levanta solo esos dos:
 docker compose up -d postgres pgadmin
 ```
 
+Importar datos semilla
+
+Los scripts en postgres/init/ corren automáticamente cuando la base de
+datos está vacía. Para volver a cargarlos desde cero:
+
+```Bash
+docker compose down --remove-orphans
+docker compose run --rm postgres sh -c "rm -rf /var/lib/postgresql/data/*"
+docker compose up -d
+```
+
+Fallas comunes y cómo resolverlas
+
+Puerto 5432 ocupado (address already in use): tras reinicios o
+apagones puede quedar un Postgres local o un contenedor usando el puerto
+5432. Libéralo y vuelve a levantar:
+    
+```Bash
+ss -tulpn | grep 5432
+sudo systemctl stop postgresql 2>/dev/null || true
+   docker compose down --remove-orphans
+docker compose up -d
+```
+service "postgres" is not running o error de conexión: revisa que
+curso_postgres esté en healthy y reinicia Node si hizo falta:
+
+```Bash
+docker compose ps
+docker compose logs --tail=30 postgres
+docker compose restart node
+```
+
 ## Flujo de trabajo típico por práctica
 
 **Prácticas de SQL/modelado (solo Postgres + pgAdmin):**
@@ -225,3 +257,5 @@ docker compose exec -T postgres psql -U curso -d curso -c "DROP DATABASE copia;"
 ```
 
 Los permisos viajan en el respaldo, pero los roles `g8_*` no: en otro servidor hay que crearlos antes (`roles.sql` o `pg_dumpall --roles-only`).
+
+
